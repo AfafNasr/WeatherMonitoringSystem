@@ -51,10 +51,13 @@ namespace WeatherMonitoringSystem.Services
                     exception);
             }
 
-            if (configuration is null)
+            if (configuration is null
+                || configuration.RainBot is null
+                || configuration.SunBot is null
+                || configuration.SnowBot is null)
             {
                 throw new InvalidOperationException(
-                    "Configuration could not be loaded.");
+                     "Configuration is missing one or more required bot settings sections.");
             }
 
             return configuration;
