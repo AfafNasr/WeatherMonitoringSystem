@@ -1,42 +1,33 @@
 ﻿using WeatherMonitoringSystem.Models;
+using WeatherMonitoringSystem.Parsers;
 using WeatherMonitoringSystem.Services;
+
+var parsers = new List<IWeatherParser>
+{
+    new JsonWeatherParser(),
+    new XmlWeatherParser()
+};
+
+var weatherParserService =
+    new WeatherParserService(parsers);
+
+Console.WriteLine("Enter weather data:");
+
+string input = Console.ReadLine() ?? string.Empty;
 
 try
 {
-    var configurationLoader = new ConfigurationLoader();
-
-    string configurationPath =
-        Path.Combine(AppContext.BaseDirectory, "botsettings.json");
-
-    BotsConfiguration configuration =
-        configurationLoader.Load(configurationPath);
-
-    Console.WriteLine("Configuration loaded successfully.");
-    Console.WriteLine();
-
-    Console.WriteLine($"RainBot enabled: {configuration.RainBot.Enabled}");
-    Console.WriteLine(
-        $"RainBot humidity threshold: " +
-        $"{configuration.RainBot.HumidityThreshold}");
-    Console.WriteLine($"RainBot message: {configuration.RainBot.Message}");
+    WeatherData weatherData =
+        weatherParserService.Parse(input);
 
     Console.WriteLine();
-
-    Console.WriteLine($"SunBot enabled: {configuration.SunBot.Enabled}");
-    Console.WriteLine(
-        $"SunBot temperature threshold: " +
-        $"{configuration.SunBot.TemperatureThreshold}");
-    Console.WriteLine($"SunBot message: {configuration.SunBot.Message}");
-
-    Console.WriteLine();
-
-    Console.WriteLine($"SnowBot enabled: {configuration.SnowBot.Enabled}");
-    Console.WriteLine(
-        $"SnowBot temperature threshold: " +
-        $"{configuration.SnowBot.TemperatureThreshold}");
-    Console.WriteLine($"SnowBot message: {configuration.SnowBot.Message}");
+    Console.WriteLine("Weather data parsed successfully.");
+    Console.WriteLine($"Location: {weatherData.Location}");
+    Console.WriteLine($"Temperature: {weatherData.Temperature}");
+    Console.WriteLine($"Humidity: {weatherData.Humidity}");
 }
 catch (Exception exception)
 {
+    Console.WriteLine();
     Console.WriteLine($"Error: {exception.Message}");
 }
