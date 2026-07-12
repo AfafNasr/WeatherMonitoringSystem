@@ -1,12 +1,10 @@
-﻿
-using WeatherMonitoringSystem.Models;
+﻿using WeatherMonitoringSystem.Models;
 
-namespace WeatherMonitoringSystem.Parsers
+namespace WeatherMonitoringSystem.Parsers;
+
+public interface IWeatherParser
 {
-    public interface IWeatherParser
-    {
-        bool CanParse(string input);
+    bool CanParse(string input);
 
-        WeatherData Parse(string input);
-    }
+    WeatherData Parse(string input);
 }

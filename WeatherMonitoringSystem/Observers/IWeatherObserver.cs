@@ -1,10 +1,8 @@
-﻿
-using WeatherMonitoringSystem.Models;
+﻿using WeatherMonitoringSystem.Models;
 
-namespace WeatherMonitoringSystem.Observers
+namespace WeatherMonitoringSystem.Observers;
+
+public interface IWeatherObserver
 {
-    public interface IWeatherObserver
-    {
-        void Update(WeatherData weatherData);
-    }
+    void Update(WeatherData weatherData);
 }

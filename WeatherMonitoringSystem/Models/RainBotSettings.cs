@@ -1,9 +1,6 @@
-﻿
+﻿namespace WeatherMonitoringSystem.Models;
 
-namespace WeatherMonitoringSystem.Models
+public class RainBotSettings : BotSettings
 {
-    public class RainBotSettings : BotSettings
-    {
-        public double HumidityThreshold { get; set; }
-    }
+    public double HumidityThreshold { get; set; }
 }

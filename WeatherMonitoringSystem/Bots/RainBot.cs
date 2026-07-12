@@ -1,35 +1,33 @@
-﻿
-using WeatherMonitoringSystem.Models;
+﻿using WeatherMonitoringSystem.Models;
 using WeatherMonitoringSystem.Observers;
 
-namespace WeatherMonitoringSystem.Bots
+namespace WeatherMonitoringSystem.Bots;
+
+public class RainBot : IWeatherObserver
 {
-    public class RainBot : IWeatherObserver
+
+    private readonly RainBotSettings _settings;
+
+    public RainBot(RainBotSettings settings)
     {
+        _settings = settings
+            ?? throw new ArgumentNullException(nameof(settings));
+    }
 
-        private readonly RainBotSettings _settings;
 
-        public RainBot(RainBotSettings settings)
+    public void Update(WeatherData weatherData)
+    {
+        ArgumentNullException.ThrowIfNull(weatherData);
+
+        if (!_settings.Enabled)
         {
-            _settings = settings
-                ?? throw new ArgumentNullException(nameof(settings));
+            return;
         }
 
-
-        public void Update(WeatherData weatherData)
+        if (weatherData.Humidity > _settings.HumidityThreshold)
         {
-            ArgumentNullException.ThrowIfNull(weatherData);
-
-            if (!_settings.Enabled)
-            {
-                return;
-            }
-
-            if (weatherData.Humidity > _settings.HumidityThreshold)
-            {
-                Console.WriteLine("RainBot activated!");
-                Console.WriteLine($"RainBot: \"{_settings.Message}\"");
-            }
+            Console.WriteLine("RainBot activated!");
+            Console.WriteLine($"RainBot: \"{_settings.Message}\"");
         }
     }
 }

@@ -1,9 +1,6 @@
-﻿
+﻿namespace WeatherMonitoringSystem.Models;
 
-namespace WeatherMonitoringSystem.Models
+public class SunBotSettings : BotSettings
 {
-    public class SunBotSettings : BotSettings
-    {
-        public double TemperatureThreshold { get; set; }
-    }
+    public double TemperatureThreshold { get; set; }
 }
