@@ -1,42 +1,99 @@
-﻿using WeatherMonitoringSystem.Models;
+﻿using WeatherMonitoringSystem.Bots;
+using WeatherMonitoringSystem.Models;
+using WeatherMonitoringSystem.Observers;
+using WeatherMonitoringSystem.Parsers;
 using WeatherMonitoringSystem.Services;
 
 try
 {
-    var configurationLoader = new ConfigurationLoader();
+    // 1. Load bots configuration
 
-    string configurationPath =
-        Path.Combine(AppContext.BaseDirectory, "botsettings.json");
+    string configurationPath = Path.Combine(
+        AppContext.BaseDirectory,
+        "botsettings.json");
+
+    var configurationLoader = new ConfigurationLoader();
 
     BotsConfiguration configuration =
         configurationLoader.Load(configurationPath);
 
-    Console.WriteLine("Configuration loaded successfully.");
-    Console.WriteLine();
+    // 2. Create parser strategies
 
-    Console.WriteLine($"RainBot enabled: {configuration.RainBot.Enabled}");
-    Console.WriteLine(
-        $"RainBot humidity threshold: " +
-        $"{configuration.RainBot.HumidityThreshold}");
-    Console.WriteLine($"RainBot message: {configuration.RainBot.Message}");
+    var parsers = new List<IWeatherParser>
+    {
+        new JsonWeatherParser(),
+        new XmlWeatherParser()
+    };
 
-    Console.WriteLine();
+    var parserService =
+        new WeatherParserService(parsers);
 
-    Console.WriteLine($"SunBot enabled: {configuration.SunBot.Enabled}");
-    Console.WriteLine(
-        $"SunBot temperature threshold: " +
-        $"{configuration.SunBot.TemperatureThreshold}");
-    Console.WriteLine($"SunBot message: {configuration.SunBot.Message}");
+    // 3. Create the weather station
 
-    Console.WriteLine();
+    var weatherStation = new WeatherStation();
 
-    Console.WriteLine($"SnowBot enabled: {configuration.SnowBot.Enabled}");
-    Console.WriteLine(
-        $"SnowBot temperature threshold: " +
-        $"{configuration.SnowBot.TemperatureThreshold}");
-    Console.WriteLine($"SnowBot message: {configuration.SnowBot.Message}");
+    // 4. Create bots using their configuration
+
+    IWeatherObserver rainBot =
+        new RainBot(configuration.RainBot);
+
+    IWeatherObserver sunBot =
+        new SunBot(configuration.SunBot);
+
+    IWeatherObserver snowBot =
+        new SnowBot(configuration.SnowBot);
+
+    // 5. Subscribe bots to the weather station
+
+    weatherStation.Subscribe(rainBot);
+    weatherStation.Subscribe(sunBot);
+    weatherStation.Subscribe(snowBot);
+
+    Console.WriteLine("Weather monitoring system started.");
+    Console.WriteLine("Enter weather data or type 'exit' to stop.");
+
+    // 6. Receive multiple weather updates
+
+    while (true)
+    {
+        Console.WriteLine();
+        Console.Write("Enter weather data: ");
+
+        string? input = Console.ReadLine();
+
+        if (string.Equals(
+                input,
+                "exit",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("Weather monitoring system stopped.");
+            break;
+        }
+
+        try
+        {
+            // 7. Convert the raw input into WeatherData
+
+            WeatherData weatherData =
+                parserService.Parse(input ?? string.Empty);
+
+            Console.WriteLine();
+            Console.WriteLine(
+                $"Weather update received for " +
+                $"{weatherData.Location}.");
+
+            // 8. Notify all subscribed bots
+
+            weatherStation.Publish(weatherData);
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine($"Error: {exception.Message}");
+        }
+    }
 }
 catch (Exception exception)
 {
-    Console.WriteLine($"Error: {exception.Message}");
+    Console.WriteLine(
+        $"Application could not start: {exception.Message}");
 }
