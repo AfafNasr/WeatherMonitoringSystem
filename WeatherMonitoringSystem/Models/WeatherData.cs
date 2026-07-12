@@ -1,12 +1,10 @@
-﻿
-namespace WeatherMonitoringSystem.Models
+﻿namespace WeatherMonitoringSystem.Models;
+
+public class WeatherData
 {
-    public class WeatherData
-    {
-        public string Location { get; set; } = string.Empty;
+    public string Location { get; set; } = string.Empty;
 
-        public double Temperature { get; set; }
+    public double Temperature { get; set; }
 
-        public double Humidity { get; set; }
-    }
+    public double Humidity { get; set; }
 }

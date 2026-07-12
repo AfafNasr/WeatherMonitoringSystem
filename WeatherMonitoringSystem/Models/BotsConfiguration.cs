@@ -1,13 +1,10 @@
-﻿
+﻿namespace WeatherMonitoringSystem.Models;
 
-namespace WeatherMonitoringSystem.Models
+public class BotsConfiguration
 {
-    public class BotsConfiguration
-    {
-        public RainBotSettings RainBot { get; set; } = new();
+    public RainBotSettings RainBot { get; set; } = new();
 
-        public SunBotSettings SunBot { get; set; } = new();
+    public SunBotSettings SunBot { get; set; } = new();
 
-        public SnowBotSettings SnowBot { get; set; } = new();
-    }
+    public SnowBotSettings SnowBot { get; set; } = new();
 }

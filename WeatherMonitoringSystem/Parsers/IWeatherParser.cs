@@ -1,5 +1,4 @@
-﻿
-using WeatherMonitoringSystem.Models;
+﻿using WeatherMonitoringSystem.Models;
 
 namespace WeatherMonitoringSystem.Parsers
 {

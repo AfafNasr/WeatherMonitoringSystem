@@ -1,61 +1,59 @@
-﻿
-using System.Text.Json;
+﻿using System.Text.Json;
 using WeatherMonitoringSystem.Models;
 
-namespace WeatherMonitoringSystem.Parsers
+namespace WeatherMonitoringSystem.Parsers;
+
+public class JsonWeatherParser : IWeatherParser
 {
-    public class JsonWeatherParser : IWeatherParser
+    private readonly JsonSerializerOptions _serializerOptions = new()
     {
-        private readonly JsonSerializerOptions _serializerOptions = new()
-        {
-            PropertyNameCaseInsensitive = true
-        };
+        PropertyNameCaseInsensitive = true
+    };
 
-        public bool CanParse(string input)
+    public bool CanParse(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
         {
-            if (string.IsNullOrWhiteSpace(input))
-            {
-                return false;
-            }
-
-            return input.TrimStart().StartsWith('{');
+            return false;
         }
-        public WeatherData Parse(string input)
+
+        return input.TrimStart().StartsWith('{');
+    }
+    public WeatherData Parse(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
         {
-            if (string.IsNullOrWhiteSpace(input))
-            {
-                throw new ArgumentException(
-                    "Weather data cannot be empty.",
-                    nameof(input));
-            }
+            throw new ArgumentException(
+                "Weather data cannot be empty.",
+                nameof(input));
+        }
 
-            try
-            {
-                WeatherData? weatherData =
-                    JsonSerializer.Deserialize<WeatherData>(
-                        input,
-                        _serializerOptions);
+        try
+        {
+            WeatherData? weatherData =
+                JsonSerializer.Deserialize<WeatherData>(
+                    input,
+                    _serializerOptions);
 
-                if (weatherData is null)
-                {
-                    throw new FormatException(
-                        "JSON weather data could not be converted.");
-                }
-
-                if (string.IsNullOrWhiteSpace(weatherData.Location))
-                {
-                    throw new FormatException(
-                        "JSON weather data must contain a location.");
-                }
-
-                return weatherData;
-            }
-            catch (JsonException exception)
+            if (weatherData is null)
             {
                 throw new FormatException(
-                    "Weather data contains invalid JSON.",
-                    exception);
+                    "JSON weather data could not be converted.");
             }
+
+            if (string.IsNullOrWhiteSpace(weatherData.Location))
+            {
+                throw new FormatException(
+                    "JSON weather data must contain a location.");
+            }
+
+            return weatherData;
+        }
+        catch (JsonException exception)
+        {
+            throw new FormatException(
+                "Weather data contains invalid JSON.",
+                exception);
         }
     }
 }
