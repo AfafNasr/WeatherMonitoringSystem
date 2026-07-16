@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="WeatherMoitoringSystemTest/WeatherMoitoringSystemTest.csproj" Id="1c665fd2-3ed9-454e-b6f5-f346ee2ba7c3" />
   <Project Path="WeatherMonitoringSystem/WeatherMonitoringSystem.csproj" />
 </Solution>
