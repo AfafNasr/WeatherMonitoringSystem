@@ -2,9 +2,9 @@
 
 public class BotsConfiguration
 {
-    public RainBotSettings RainBot { get; set; } = new();
+    public RainBotSettings? RainBot { get; set; } 
 
-    public SunBotSettings SunBot { get; set; } = new();
+    public SunBotSettings? SunBot { get; set; } 
 
-    public SnowBotSettings SnowBot { get; set; } = new();
+    public SnowBotSettings? SnowBot { get; set; } 
 }
